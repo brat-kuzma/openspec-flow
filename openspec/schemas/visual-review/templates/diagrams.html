@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Доступ к отчётам · Архитектурное ревью</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f7fb;
+      --surface: #fff;
+      --ink: #1b2537;
+      --muted: #4c5a70;
+      --line: #c9d4e4;
+      --accent: #244b80;
+      font: 16px/1.55 system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    main { max-width: 62rem; margin-inline: auto; padding: 3rem clamp(1rem, 4vw, 3rem); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.035em; line-height: 1.12; }
+    h2 { font-size: 1.4rem; line-height: 1.25; }
+    h3 { font-size: 1.05rem; }
+    p + p { margin-top: .55rem; }
+    header p { margin-top: .65rem; max-width: 66ch; color: var(--muted); }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    section { margin-top: 1.8rem; }
+    ul { padding-inline-start: 1.35rem; }
+    article { padding: .8rem 1rem; margin-top: .65rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); }
+    article h3 + p { margin-top: .25rem; }
+    .decision { padding: .8rem 1rem; border-inline-start: 3px solid var(--accent); background: var(--surface); }
+    .decision p { margin-top: .35rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Доступ к отчётам</h1>
+      <p>Ревью архитектурных изменений. Проверьте разделение доступа владельца и получателя отчёта.</p>
+    </header>
+
+    <section aria-labelledby="decisions">
+      <h2 id="decisions">Решения</h2>
+      <article id="link-access">
+        <h3>Доступ по ссылке</h3>
+        <p>Владелец управляет доступом, получатель открывает отчёт с ограниченными правами.</p>
+        <p>Материалы для сверки
+          <a href="../proposal.md">предложение</a>,
+          <a href="../design.md">дизайн</a>,
+          <a href="../specs/report-access/spec.md">спецификация доступа</a>.
+        </p>
+      </article>
+    </section>
+
+    <section aria-labelledby="views">
+      <h2 id="views">Диаграммы</h2>
+      <ul>
+        <li><a href="views/view-01.html">Контекст доступа к отчётам</a>. Где проверяются права при переходе по ссылке?</li>
+        <li><a href="views/view-02.html">Последовательность открытия отчёта</a>. Что происходит при истечении срока ссылки?</li>
+      </ul>
+    </section>
+
+    <section class="decision" aria-labelledby="review">
+      <h2 id="review">Решение разработчика</h2>
+      <p>Диаграммы показывают ожидаемый результат? Согласуете предложенную архитектуру?</p>
+    </section>
+  </main>
+</body>
+</html>
