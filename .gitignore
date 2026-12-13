@@ -1,0 +1,4 @@
+/.idea/
+/.openspec-artifacts/
+/node_modules/
+/.stryker-tmp/

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenSpecFlow · Проверка поставки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#193e35;font:16px/1.53 system-ui,sans-serif;overflow-wrap:anywhere}
+main{width:min(980px,92%);margin:auto;padding:28px 0 64px}nav,header,section,footer{border-bottom:1px solid #c9d6cb;padding:24px 0}
+nav{display:flex;flex-wrap:wrap;gap:12px 24px;padding-top:0;font-size:14px}nav b{margin-right:auto}a{color:#08634b;text-underline-offset:3px}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-.04em;margin:10px 0 20px}
+h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.03em}h3{font-size:18px}p:last-child{margin:0}
+small,footer{color:#48635a;font-size:14px}
+aside{background:#ffecd9;border-left:4px solid #ab490c;padding:18px 22px;color:#672b09}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:18px 0;font-size:15px}
+td,th{text-align:left;padding:11px 9px;border-bottom:1px solid #d5ded6}th{color:#425d53;font-size:13px;font-weight:600}
+tr.warn{background:#ffeddf;color:#7e300b}code{font: .92em ui-monospace,monospace}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}article{padding:18px 20px;background:white;border:1px solid #d6e0d9;border-radius:10px}
+li{margin:9px 0}ol,ul{padding-left:22px}details{margin-top:16px}summary{cursor:pointer;color:#08634b;font-weight:650}
+@media(max-width:670px){.grid{grid-template-columns:1fr}nav b{width:100%}th,td{font-size:12px;padding:8px 3px}aside,article{padding:13px}
+table{table-layout:fixed}th:first-child{width:27%}th:last-child{width:23%}}
+@media print{body{background:white}nav{display:none}article,tr{break-inside:avoid}}
+.bars{display:grid;gap:12px;margin:20px 0}.bars div{display:grid;align-items:center;gap:12px;grid-template-columns: min(33%,175px) auto 68px;font-size:14px}.bars b{text-align:right;font-variant-numeric:tabular-nums}.bars i{background:#b05420;height:14px;border-radius:4px}.bars div:nth-child(2) i{background:#c78943}.bars div:last-child i{background:#916128}
+</style></head>
+<body><main>
+<nav><b>OpenSpecFlow / 1.17.0</b><a href="openspec-flow.html">Схема</a><a href="dependencies.md">Зависимости</a><a href="#checks">Результаты тестов</a><a href="#architecture">Ревью архитектора</a></nav>
+<header><small>13 декабря 2026 · Diagram Design Core и UI · Проверка перед переносом</small>
+<h1>Безопасность комплекта</h1>
+<aside><h3>CAUTION · Требуется решение службы ИБ</h3>
+<p>Обязательный Diagram Design получил <strong>100 из 100 по шкале риска</strong>. Рекомендация SkillSpector — <strong>DO_NOT_INSTALL</strong>. Передайте комплект на проверку до установки в корпоративной сети. Этот вывод касается и режима Basic.</p></aside>
+</header>
+<section><h2>Что обнаружено</h2>
+<p>В проверенных файлах признаков действующих ключей или намеренной передачи данных проекта не найдено. Исходные версии содержали операции, которые могут вывести данные за пределы проекта или запустить внешний код. Статическая проверка не устанавливает, происходила ли утечка в прошлом.</p>
+<div class="grid">
+<article><h3>Diagram Design</h3><p>В исходной версии была отправка GitHub Issues через <code>gh</code> с возможностью автоматического режима. Удалены <code>scripts/report_issue.py</code>, инструкции отправки, загрузка Google Fonts и изменение профиля пользователя. В истории Git исходная версия сохранилась.</p></article>
+<article><h3>Impeccable</h3><p>Исключены загрузчик движка, автоматические хуки и настройка пользовательской среды. В Basic входят локальные инструкции и четыре справочника по UI. Для Standard и Full нужен отдельно допущенный движок. CLI проверяет SHA-256 и <code>DO_NOT_TRACK=1</code>.</p></article>
+<article><h3>Webapp Testing</h3><p>В исходном <code>with_server.py</code> команда запуска сервера передавалась оболочке с <code>shell=True</code>. В поставке оставлены адаптированные инструкции и лицензия. Команду проекта проверяет разработчик.</p></article>
+<article><h3>Инструкции для модели</h3><p>Тикеты, HTML, снимки, импортированные диаграммы, код и логи считаются данными. Согласие запрашивается у человека. У обоих ревьюеров доступны только чтение и поиск. Ограничения основного агента нужно задать в клиенте и на уровне ОС.</p></article>
+</div></section>
+<section id="checks"><h2>Проверка после разделения Diagram Design</h2>
+<p>Пройдено <strong>27 тестов</strong> на macOS. Двадцать один проверяет основной маршрут, планирование и UI. Шесть новых тестов проверяют диаграммы и расширения. Ядро протестировано на отдельной копии без MCP и браузерного экспорта.</p>
+<div class="grid">
+<article><h3>54 вида · 244 примера</h3><p>Все справочники из таблицы выбора доступны. Содержимое каталога assets совпадает с предыдущей локальной редакцией побайтово. Каждый пример прошёл проверку автономности, геометрии, экспорт в SVG с разбором XML и открытие в Chrome без сети.</p></article>
+<article><h3>16 визуальных сравнений</h3><p>Восемь примеров, включая тёмную тему и анимацию, проверены на ширинах 390 и 1280 пикселей. В обычном режиме Chrome различались 6 пар снимков, после ожидания шрифтов — 2. С фиксированными настройками программного рендеринга Chrome совпали все 16 пар. Кнопки шага вперёд и назад работают.</p></article>
+<article><h3>Импорт и экспорт</h3><p>Проверены draw.io, Mermaid, PlantUML, Excalidraw, SVG, PNG и PDF. Проверки отклоняют внешние ресурсы, подмену сборки, выход из проекта и перезапись. MCP проверен в режиме чтения, с экспортом и с предпросмотром.</p></article>
+<article><h3>Новый пример на русском</h3><p>Независимый агент построил <a href="examples/date-range.html">диаграмму фильтра по датам</a> с двумя исходами. При визуальной сверке агент исправил наложение полос активности, которое общий алгоритм геометрии пропустил. Для этого примера добавлен отдельный тест. Визуальная приёмка остаётся обязательной.</p></article>
+</div>
+<p><strong>Qwen Code 0.29.5</strong> в отдельном каталоге загрузил OpenSpec Flow, Diagram Design, Impeccable и Webapp Testing. Тестовый сервер локально задавал вызовы инструмента skill. Этот прогон проверяет обнаружение и чтение инструкций. Корпоративный инференс и качество генерации конкретной моделью предстоит оценить на пилоте.</p>
+<p><a href="../tests/diagrams.test.mjs">Тесты диаграмм</a> · <a href="dependencies.md#diagram-extensions">Как повторить проверки</a> · <a href="../.agents/skills/diagram-design/assets/index.html">Галерея</a></p>
+</section>
+<section><h2>Повторный аудит</h2>
+<p>SkillSpector 2.12.0, локальный запуск с <code>--no-llm</code>. Папки проверены отдельно, без исключений по правилам. Покрытие показывает полноту статического анализа файлов.</p>
+<table><thead><tr><th>Компонент</th><th>Риск из 100</th><th>Сигналы</th><th>Покрытие</th><th>Решение сканера</th></tr></thead>
+<tbody><tr class="warn"><td>Diagram Design · ядро</td><td>100</td><td>25</td><td>98,8 %</td><td>DO_NOT_INSTALL</td></tr>
+<tr><td>Экспорт PNG / PDF</td><td>7</td><td>1</td><td>80 %</td><td>CAUTION</td></tr>
+<tr><td>MCP</td><td>7</td><td>1</td><td>100 %</td><td>SAFE</td></tr>
+<tr><td>Impeccable</td><td>11</td><td>2</td><td>100 %</td><td>SAFE</td></tr>
+<tr><td>Webapp Testing</td><td>0</td><td>0</td><td>100 %</td><td>SAFE</td></tr>
+<tr><td>OpenSpec Flow</td><td>12</td><td>2</td><td>100 %</td><td>SAFE</td></tr></tbody></table>
+<h3>Почему ядро всё ещё получает 100</h3>
+<p>Сканер ограничивает итог сотней. Ниже приведена сумма до ограничения, восстановленная по весам правил и уверенности из отчётов. Для расширений оценка ведётся отдельно. Складывать баллы разных папок нельзя.</p>
+<div class="bars">
+<div><span>Исходный скилл</span><i style="width:100%"></i><b>313,6</b></div>
+<div><span>Локальная версия</span><i style="width:59.51%"></i><b>186,625</b></div>
+<div><span>Текущее ядро</span><i style="width:50.7%"></i><b>159</b></div>
+</div>
+<p>В ядре осталось <strong>14 сигналов HIGH и 11 MEDIUM</strong>. Отдельных CRITICAL нет. Из 335 файлов полностью проверен 331. Пять групп ниже объясняют все 159 баллов.</p>
+<details open><summary>Разбор срабатываний ядра</summary>
+<ul>
+<li><strong>43,75 · AE1 × 3.</strong> Часть ссылок ведёт к материалам с неполным анализом. В примерах High-Level и Medallion разбор остановился на подписях «SFTP drop» и «PII REMOVE». В справочнике матрицы прав и отдельно в галерее достигнут лимит статического парсера. Полноту проверки этих материалов подтвердить нельзя.</li>
+<li><strong>35 · AR2 × 4.</strong> Надпись «NO WARNING» описывает, что пользователь не получил предупреждение на пути к покупке.</li>
+<li><strong>30,625 · P2 × 6.</strong> Комментарии в HTML-примерах подписывают устаревшую систему и события на временной шкале. Поручений агенту в них не обнаружено.</li>
+<li><strong>17,5 · PE3.</strong> В учебной диаграмме OAuth есть слова «access token». Значения токена там нет.</li>
+<li><strong>32,125 · MEDIUM.</strong> LP3 указывает на отсутствие формального ограничения инструментов. EA2 и OH3 затрагивают подписи матрицы проверок и сохранение атрибутов. E3 срабатывает на прямой запрет обращения к файловой системе при импорте PlantUML.</li>
+</ul></details>
+<p>Для обоих расширений отмечен LP3. В <code>export_pdf.py</code> анализ частичный. Функциональный тест PDF прошёл. В инструкциях OpenSpec Flow и Impeccable отмечены смешение языков и формулировка лицензии. <a href="security-findings.json">Список из 31 срабатывания с путями и строками · JSON</a></p></section>
+<section><h2>Какие действия ограничены</h2>
+<div class="grid">
+<article><h3>Ядро</h3><p>Импорт, проверка и SVG используют стандартную библиотеку Python. Входные файлы ограничены проектом. Путь вывода должен быть новым. При проверке допускается только штатный контроллер анимации. Содержимое диагностик рассматривается как данные.</p></article>
+<article><h3>PNG и PDF</h3><p>Экспорт проверяет HTML и загружает проверенный текст в изолированную страницу. Сценарии документа и сетевые обращения страницы отключены. Клиенту нужны отдельно допущенные Playwright и браузер. Внешнюю сеть для процесса блокирует среда запуска.</p></article>
+<article><h3>MCP</h3><p>Регистрация вручную, транспорт stdio. По умолчанию доступна только проверка файлов одного выбранного каталога. Экспорт и браузер открываются разными флагами. Диагностика и изображения поступают клиенту, поэтому нужны доверенный клиент и обезличенные данные.</p></article>
+<article><h3>Граница защиты</h3><p>Скилл задаёт инструкции. Ограничения инструментов, доступа к диску и адреса инференса задаются также в клиенте и на уровне ОС. Наличие локальных файлов само по себе не гарантирует конфиденциальность.</p></article>
+</div></section>
+<section><h2>Что проверено помимо скиллов</h2>
+<p>Проверены файлы рабочей копии без игнорируемых каталогов и единственный доступный коммит публичного репозитория <code>b7881dd</code>. Поиск охватил типовые ключи и пароли, закрытые ключи, URL с учётными данными, скрытые управляющие символы, отдельные признаки подмены инструкций и сетевых загрузок. Три совпадения по слову token относятся к локальным переменным в парсерах SVG, Mermaid и PlantUML. В двух файлах тестов есть заведомо недоступные внешние ссылки.</p>
+<p>Проверка охватывает также инструкции Qwen, схему, шаблоны, маршрутизацию и запуск проверок. Макет открывается через <code>ui/preview.html</code> в sandbox с CSP. Оглавление отклоняет типовые активные вставки и посторонние ссылки. Такие фильтры не защищают от всех вариантов HTML или косвенных инструкций в данных.</p>
+<p>Вне этой проверки остались корпоративный инференс, дистрибутивы и зависимости Qwen, OpenSpec, браузера и движка, полный код внешних репозиториев и журналы сетевых обращений. Контрольные суммы сверяют локальные файлы с манифестом. Источник манифеста тоже должен быть доверенным.</p>
+</section>
+<section id="architecture"><h2>Ревью архитектора</h2>
+<p>Повторное статическое ревью Diagram Design подтвердило исправление четырёх проблем. Решение о допуске остаётся за разработчиком и ИБ.</p>
+<ol><li>Отдельные копии ядра в пути Qwen отклоняются. Разрешена ссылка на канонический каталог.</li>
+<li>Версия графического ревью включает SHA-256 ядра. После смены ядра рисунки нужно проверить и согласовать повторно.</li>
+<li>Проверки читают отдельный снимок публикуемых данных. Изменение черновика во время проверки останавливает публикацию.</li>
+<li>Перед включением браузера MCP проверяет наличие и целостность расширения.</li></ol>
+<p>После повторного статического ревью открытых архитектурных замечаний по UI нет. Исправлены три проблемы.</p>
+<ol><li>Снимки привязаны к версии макета и коду. При согласовании повторно проверяется их целостность.</li>
+<li>Full требует интеграционный набор Playwright с <code>ui: true</code> в каждой фазе с UI.</li>
+<li>Для каждого QA-UI-ID ревьюер передаёт факт и свидетельство. Отдельное решение по общему отчёту принимает разработчик.</li></ol>
+<p>Пройден 21 тест CLI и логики планирования. Проверки Standard и Full использовали подготовленный PNG и тестовый профиль. Достоверность снимков и работоспособность браузерной команды на реальном приложении подтверждаются отдельно.</p></section>
+<section><h2>Условия корпоративного пилота</h2>
+<ol><li>Передать архив, контрольную сумму и список сигналов в ИБ. Дождаться решения по Diagram Design и разрешённым инструментам. Исключить старые копии скиллов из путей загрузки Qwen.</li>
+<li>Ограничить исходящую сеть, инструменты и доступ к файлам. Проверить адрес инференса и настройки телеметрии. Запускать только проверенные команды в среде без рабочих ключей. Тесты наследуют окружение, а stdout и stderr сохраняются на диске.</li>
+<li>После допуска начать с Basic на синтетических данных. Для него достаточно ручной проверки экрана. Отдельно согласовать движок для Standard и браузерную автоматизацию для Full.</li>
+<li>До публикации изменений проверить HTML, отчёты, логи и снимки вручную. Полные артефакты хранить в закрытом хранилище с ограниченным сроком хранения.</li></ol>
+</section><footer>Материалы для сверки · <a href="../openspec/workflow/ui-skills.lock.json">Версии UI</a> · <a href="../openspec/workflow/diagram-design.lock.json">Версия Diagram Design</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html" rel="noreferrer">Рекомендации OWASP по prompt injection ↗</a></footer>
+</main></body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ревью дизайна · OpenSpecFlow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#19332c;font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:clamp(18px,4vw,44px);overflow-wrap:anywhere}
+header,footer{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;font-size:.9rem;font-weight:600}
+header{padding-bottom:16px;border-bottom:1px solid #bacdc1}a{color:#095b43;text-underline-offset:3px}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;letter-spacing:-.045em;margin:30px 0 18px}
+h2{font-size:1.28rem;letter-spacing:-.02em;margin:0 0 10px}p{margin:8px 0}ol,ul{padding-left:1.3rem;margin:8px 0}
+li+li{margin-top:12px}section{margin:20px 0;padding:clamp(15px,3vw,23px);background:#fffefa;border:1px solid #c4d3ca;border-radius:14px}
+.lead{color:#fff;background:#155441;border:0}.decision{background:#faecde;border-color:#e7c4a3}
+code{font-size:.91em}summary{cursor:pointer}small{display:block;color:#3d5a51}
+</style></head>
+<body><main>
+<header><span>OpenSpecFlow · 1.17.0</span><a href="../../../../docs/openspec-flow.html">Открыть схему процесса ↗</a></header>
+<h1>Как связаны фича и релиз</h1>
+<section class="lead"><h2>Один профиль на проект</h2>
+<p>Модули могут использовать разные языки, команды и тестовые среды. У каждого набора есть имя, способ запуска и отчёт. Состав проверок для конкретной фичи выбирает разработчик.</p></section>
+<section><h2>Что меняется в процессе</h2><ol>
+<li><a href="../../../../docs/openspec-flow-details.html#explore">Explore</a> ищет манифесты и CI. Агент сверяет найденные команды с проектом. В <code>openspec/testing.json</code> остаются согласованные наборы.</li>
+<li><a href="../../../../docs/openspec-flow-details.html#qa-plan">QA Plan</a> описывает поведение и способ проверки. <a href="../../../../docs/openspec-flow-details.html#plan">Plan</a> связывает каждый сценарий с фазой в <code>tasks.md</code>.</li>
+<li><a href="../../../../docs/openspec-flow-details.html#apply">Apply</a> запускает проверки и передаёт отчёт архитектора разработчику. <a href="../../../../docs/openspec-flow-details.html#qa-recheck">QA Recheck</a> требует факты по каждому сценарию даже при ручной приёмке.</li>
+<li><a href="../../../../docs/openspec-flow-details.html#regression">Regression</a> использует постоянные наборы проекта на одном коммите. Релиз можно проверить отдельно от работы над фичей.</li></ol></section>
+<section class="decision"><h2>Вопросы для ревью</h2><p>Достаточно ли одной фазы и одного ревью для малой правки? Приемлемо ли повторное согласование всех фаз, если при итоговой сверке не хватает доказательств?</p></section>
+<footer><a href="../design.md">Дизайн</a><a href="../../../../docs/openspec-flow-details.html#plan">Пример с четырьмя фазами ↗</a></footer>
+</main></body></html>

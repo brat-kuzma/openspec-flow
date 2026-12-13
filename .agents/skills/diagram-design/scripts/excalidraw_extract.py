@@ -28,6 +28,9 @@ import json
 import math
 import re
 import sys
+
+sys.dont_write_bytecode = True
+import diagram_io
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn
@@ -791,7 +794,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.max_rows < 1:
         _fail("--max-rows must be at least 1")
 
-    path = Path(args.file)
+    path = diagram_io.input_file(args.file, ('.excalidraw', '.json'))
     if not path.is_file():
         _fail(f"{path}: no such file")
 
@@ -799,7 +802,7 @@ def main(argv: list[str] | None = None) -> int:
     text = to_json(path, scene) if args.json else digest(path, scene, args.max_rows)
     if args.out:
         try:
-            Path(args.out).write_text(text, encoding="utf-8")
+            diagram_io.save_text(args.out, text)
         except OSError as error:
             _fail(f"cannot write {args.out}: {error}")
         print(f"wrote {args.out} ({len(text)} bytes)")

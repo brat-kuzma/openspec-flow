@@ -2,5 +2,11 @@
   "repository": "https://github.com/cathrynlavery/diagram-design",
   "commit": "6b8ce869315da52c66f9b396fdaeeb0792281949",
   "license": "MIT",
-  "sha256": "ffb3498fbe6486e866aae810718725c89d8706ec804f2a1a0b51a3981890d1a6"
+  "sha256": "549d9e2fbc0f8a17303198b7bbc41e25b9222005d721450dfceabb76f8a3e4b3",
+  "upstreamSha256": "ffb3498fbe6486e866aae810718725c89d8706ec804f2a1a0b51a3981890d1a6",
+  "edition": "openspec-flow-core",
+  "extensions": {
+    "browser": "b6a269c01a21fcee7dbf031d1ff9c9e2d7782091aee1ea131a91c523aba57031",
+    "mcp": "cae36afc25f175aca30dc9756ed03318683a6c820fb511abfde3aa436bc7f6cd"
+  }
 }

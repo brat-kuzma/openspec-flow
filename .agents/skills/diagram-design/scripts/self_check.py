@@ -23,12 +23,14 @@ import argparse
 import math
 import re
 import sys
+
+sys.dont_write_bytecode = True
+import diagram_io
 import unicodedata
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Callable
-from urllib.parse import urlparse
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 MOTION_TEMPLATE = SKILL_DIR / "assets" / "template-motion.html"
@@ -61,6 +63,8 @@ REFERENCE_ATTRS = {
     "xlink:href",
     "poster",
     "srcset",
+    "background",
+    "ping",
     "action",
     "formaction",
 }
@@ -197,7 +201,8 @@ class DiagramParser(HTMLParser):
             data.setdefault(key, value)
         if data.get("id"):
             self.ids[data["id"]] += 1
-        if tag in {"base", "embed", "object", "iframe"}:
+        if (tag in {"base", "embed", "object", "iframe", "frame", "form", "link", "set", "animate", "animatetransform", "animatemotion"}
+                or (tag == "meta" and "http-equiv" in data) or ":" in tag):
             self.unsafe.append(f"<{tag}> is not allowed in a diagram file")
         for key, value in normalized_attrs:
             if key.startswith("on"):
@@ -466,40 +471,15 @@ def parsed_document(source: str) -> DiagramParser:
     return parser
 
 
-def is_approved_google_fonts_stylesheet(value: str) -> bool:
-    try:
-        parsed = urlparse(value)
-    except ValueError:
-        return False
-    return (
-        parsed.scheme == "https"
-        and parsed.hostname is not None
-        and parsed.hostname.casefold() == "fonts.googleapis.com"
-        and parsed.port is None
-        and parsed.path == "/css2"
-        and not parsed.fragment
-    )
-
-
 def reference_error(tag: str, rel: str, value: str) -> str | None:
-    stripped = value.strip()
-    lowered = stripped.casefold()
-    if not stripped or stripped.startswith("#"):
+    target = value.strip()
+    if not target or target.startswith("#"):
         return None
-    if lowered.startswith("javascript:") or lowered.startswith("data:text/html"):
-        return f"executable URL on <{tag}>: {stripped[:80]}"
-    remote = lowered.startswith(("http://", "https://", "//")) or (
-        ":" in stripped.split("/", 1)[0] and not lowered.startswith("data:")
-    )
-    if not remote:
-        if lowered.startswith("data:") and not lowered.startswith("data:image/"):
-            return f"non-image data URL on <{tag}>: {stripped[:80]}"
+    if tag in {"image", "img"} and re.fullmatch(
+        r"data:image/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*", target, re.I
+    ):
         return None
-    if tag == "link" and "stylesheet" in rel.casefold().split():
-        if is_approved_google_fonts_stylesheet(stripped):
-            return None
-        return f"remote stylesheet is not the approved Google Fonts /css2 URL: {stripped[:80]}"
-    return f"remote reference on <{tag}>: {stripped[:80]}"
+    return f"offline: only local fragments and inline raster images are allowed on <{tag}>"
 
 
 def normalize_css_escapes(source: str) -> str:
@@ -1174,8 +1154,19 @@ def check_motion(parser: DiagramParser, source: str, errors: list[str]) -> None:
             errors.append("motion file needs a <noscript> explanation of the complete static frame")
 
 
-def verify(path: Path, offline: bool = False) -> list[str]:
-    source = path.read_text(encoding="utf-8")
+def verify(path: Path, offline: bool = True) -> list[str]:
+    return verify_source(diagram_io.input_file(path).read_text(encoding="utf-8"))
+
+
+def checked_html(path: Path) -> str:
+    source = diagram_io.input_file(path).read_text(encoding="utf-8")
+    errors = verify_source(source)
+    if errors:
+        raise ValueError("Offline validation failed: " + errors[0][:240])
+    return source
+
+
+def verify_source(source: str) -> list[str]:
     parser = parsed_document(source)
     errors: list[str] = []
     errors.extend(parser.unsafe)
@@ -1185,10 +1176,6 @@ def verify(path: Path, offline: bool = False) -> list[str]:
         finding = reference_error(tag, rel, value)
         if finding:
             errors.append(finding)
-        elif offline and is_approved_google_fonts_stylesheet(value.strip()):
-            errors.append(
-                "offline: file loads Google Fonts; remove the font <link> to use system fonts"
-            )
     check_svgs(parser, errors)
     check_viewbox(source, errors)
     check_text_fit(source, errors)
@@ -1203,14 +1190,14 @@ def main() -> int:
     argument_parser.add_argument(
         "--offline",
         action="store_true",
-        help="also fail on the Google Fonts link, for system-font output that makes no network requests",
+        help="compatibility flag, offline checks are always enabled",
     )
     args = argument_parser.parse_args()
     failed = False
     for path in args.files:
         try:
             errors = verify(path, offline=args.offline)
-        except (OSError, UnicodeError) as exc:
+        except (OSError, ValueError) as exc:
             errors = [str(exc)]
         if errors:
             failed = True

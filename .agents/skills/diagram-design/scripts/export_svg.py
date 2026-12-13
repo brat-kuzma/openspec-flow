@@ -27,21 +27,13 @@ import math
 import html as html_entities
 import re
 import sys
+
+sys.dont_write_bytecode = True
+import diagram_io
+import self_check
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Callable, Iterator
-
-GOOGLE_FONTS_IMPORT = (
-    "@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1"
-    "&amp;family=Geist:wght@400;500;600"
-    "&amp;family=Geist+Mono:wght@400;500;600"
-    "&amp;family=Noto+Serif:ital@0;1"
-    "&amp;family=Noto+Sans+KR:wght@400;500;600"
-    "&amp;family=Noto+Serif+KR:wght@400"
-    "&amp;family=Noto+Sans+TC:wght@400;500;600"
-    "&amp;family=Noto+Serif+TC:wght@400"
-    "&amp;display=swap');"
-)
 
 # Page chrome that must not follow a diagram fragment out of its host document.
 # The bare `svg { width; min-width }` rule is page layout too (see
@@ -1059,15 +1051,15 @@ def _diagram_css_rules(rules: list[_CssRule], root_id: str, names: dict[str, str
 
 
 def _html_css_rules(html: str) -> list[_CssRule]:
-    rules: list[_CssRule] = []
+    css_rules: list[_CssRule] = []
     for token, in_svg, body_end, _ in html_tokens(html):
         if (token.group("tag") or "").lower() != "style" or token.group("close"):
             continue
         block = html[token.end():body_end]
         if in_svg:
             block = CDATA_SECTION_RE.sub(lambda match: match.group(1), block)
-        rules.extend(_css_rule_tree(strip_css_comments(block)))
-    return rules
+        css_rules.extend(_css_rule_tree(strip_css_comments(block)))
+    return css_rules
 
 
 def diagram_css_from_html(html: str, root_id: str, original_root_id: str = "", system_fonts: bool = False) -> str:
@@ -1100,10 +1092,10 @@ def leading_accessibility_end(svg: str, pos: int) -> int:
 def merge_style_into_defs(svg: str, style_css: str, system_fonts: bool = False) -> str:
     """Ensure one <defs> and place a <style> with fonts + diagram CSS first.
 
-    With system_fonts the Google Fonts @import is left out, so the SVG makes no
+    The offline edition always omits the remote font import, so the SVG makes no
     network request and its font stacks fall through to installed faces.
     """
-    parts = [] if system_fonts else [GOOGLE_FONTS_IMPORT]
+    parts = []
     if style_css.strip():
         parts.append(style_css.strip())
     if not parts:
@@ -1602,8 +1594,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        html = source.read_text(encoding="utf-8")
-        document = export_svg_document(html, source, system_fonts=args.system_fonts)
+        html = self_check.checked_html(source)
+        document = export_svg_document(html, source, system_fonts=True)
     except RecursionError:
         print("error: diagram CSS nesting exceeds the supported export depth", file=sys.stderr)
         return 2
@@ -1613,7 +1605,7 @@ def main(argv: list[str] | None = None) -> int:
 
     output = args.output if args.output is not None else source.with_suffix(".svg")
     try:
-        output.write_text(document, encoding="utf-8")
+        diagram_io.save_text(output, document, (".svg",))
     except OSError as exc:
         print(f"error: cannot write {output}: {exc}", file=sys.stderr)
         return 2

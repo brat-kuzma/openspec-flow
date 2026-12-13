@@ -28,6 +28,9 @@ import math
 import re
 import struct
 import sys
+
+sys.dont_write_bytecode = True
+import diagram_io
 import zlib
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -971,7 +974,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.max_rows < 1:
         parser.error("--max-rows must be at least 1")
 
-    path = Path(args.file)
+    path = diagram_io.input_file(args.file, ('.drawio', '.xml', '.svg', '.png'))
     if not path.is_file():
         _fail(f"{path}: no such file")
 
@@ -984,7 +987,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     if args.out:
         try:
-            Path(args.out).write_text(text, encoding="utf-8")
+            diagram_io.save_text(args.out, text)
         except OSError as error:
             _fail(f"cannot write {args.out}: {error}")
         print(f"wrote {args.out} ({len(text)} bytes)")

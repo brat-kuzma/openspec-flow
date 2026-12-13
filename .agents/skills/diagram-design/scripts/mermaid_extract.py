@@ -24,6 +24,9 @@ import html
 import json
 import re
 import sys
+
+sys.dont_write_bytecode = True
+import diagram_io
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn
@@ -2069,7 +2072,7 @@ def _run(argv: list[str] | None) -> int:
     if args.max_rows < 1:
         _fail("--max-rows must be at least 1")
 
-    path = Path(args.file)
+    path = diagram_io.input_file(args.file, ('.mermaid', '.mmd', '.md', '.markdown', '.txt'))
     if not path.is_file():
         _fail(f"{path}: no such file")
     blocks = load_blocks(path)
@@ -2081,7 +2084,7 @@ def _run(argv: list[str] | None) -> int:
     )
     if args.out:
         try:
-            Path(args.out).write_text(output, encoding="utf-8")
+            diagram_io.save_text(args.out, output)
         except OSError as error:
             _fail(f"cannot write {args.out}: {error}")
         print(f"wrote {args.out} ({len(output)} bytes)")

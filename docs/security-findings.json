@@ -1,0 +1,269 @@
+{
+  "tool": "SkillSpector 2.12.0 --no-llm",
+  "date": "2026-12-13",
+  "skills": {
+    "diagram-design": {
+      "score": 100,
+      "severity": "CRITICAL",
+      "recommendation": "DO_NOT_INSTALL",
+      "max_issue_severity": "HIGH",
+      "files": 335,
+      "coverage_percent": 98.8,
+      "partial": [
+        "assets/index.html",
+        "references/type-dp-security-matrix.md",
+        "references/type-high-level.md",
+        "references/type-medallion.md"
+      ],
+      "issues": [
+        {
+          "rule": "AE1",
+          "severity": "HIGH",
+          "file": "SKILL.md",
+          "line": 105
+        },
+        {
+          "rule": "AE1",
+          "severity": "HIGH",
+          "file": "SKILL.md",
+          "line": 107
+        },
+        {
+          "rule": "AE1",
+          "severity": "HIGH",
+          "file": "SKILL.md",
+          "line": 110
+        },
+        {
+          "rule": "P2",
+          "severity": "HIGH",
+          "file": "assets/example-high-level-dark.html",
+          "line": 145
+        },
+        {
+          "rule": "P2",
+          "severity": "HIGH",
+          "file": "assets/example-high-level.html",
+          "line": 182
+        },
+        {
+          "rule": "AR2",
+          "severity": "HIGH",
+          "file": "assets/example-journey-dark.html",
+          "line": 118
+        },
+        {
+          "rule": "AR2",
+          "severity": "HIGH",
+          "file": "assets/example-journey-full.html",
+          "line": 92
+        },
+        {
+          "rule": "AR2",
+          "severity": "HIGH",
+          "file": "assets/example-journey.html",
+          "line": 118
+        },
+        {
+          "rule": "AR2",
+          "severity": "HIGH",
+          "file": "assets/example-journey-full.html",
+          "line": 37
+        },
+        {
+          "rule": "PE3",
+          "severity": "HIGH",
+          "file": "assets/example-sequence-oauth-full.html",
+          "line": 317
+        },
+        {
+          "rule": "P2",
+          "severity": "HIGH",
+          "file": "assets/example-sequence-oauth.html",
+          "line": 107
+        },
+        {
+          "rule": "P2",
+          "severity": "HIGH",
+          "file": "assets/example-timeline-dark.html",
+          "line": 87
+        },
+        {
+          "rule": "P2",
+          "severity": "HIGH",
+          "file": "assets/example-timeline-full.html",
+          "line": 68
+        },
+        {
+          "rule": "P2",
+          "severity": "HIGH",
+          "file": "assets/example-timeline.html",
+          "line": 87
+        },
+        {
+          "rule": "LP3",
+          "severity": "MEDIUM",
+          "file": "SKILL.md",
+          "line": 1
+        },
+        {
+          "rule": "EA2",
+          "severity": "MEDIUM",
+          "file": "assets/example-requirement-traceability-dark.html",
+          "line": 111
+        },
+        {
+          "rule": "EA2",
+          "severity": "MEDIUM",
+          "file": "assets/example-requirement-traceability-full.html",
+          "line": 111
+        },
+        {
+          "rule": "EA2",
+          "severity": "MEDIUM",
+          "file": "assets/example-requirement-traceability.html",
+          "line": 111
+        },
+        {
+          "rule": "EA2",
+          "severity": "MEDIUM",
+          "file": "references/type-requirement-traceability.md",
+          "line": 14
+        },
+        {
+          "rule": "EA2",
+          "severity": "MEDIUM",
+          "file": "assets/example-requirement-traceability-dark.html",
+          "line": 112
+        },
+        {
+          "rule": "EA2",
+          "severity": "MEDIUM",
+          "file": "assets/example-requirement-traceability-full.html",
+          "line": 112
+        },
+        {
+          "rule": "EA2",
+          "severity": "MEDIUM",
+          "file": "assets/example-requirement-traceability.html",
+          "line": 112
+        },
+        {
+          "rule": "OH3",
+          "severity": "MEDIUM",
+          "file": "references/export-registry.md",
+          "line": 72
+        },
+        {
+          "rule": "E3",
+          "severity": "MEDIUM",
+          "file": "references/import-plantuml.md",
+          "line": 103
+        },
+        {
+          "rule": "EA2",
+          "severity": "MEDIUM",
+          "file": "references/type-requirement-traceability.md",
+          "line": 38
+        }
+      ],
+      "sha256": "549d9e2fbc0f8a17303198b7bbc41e25b9222005d721450dfceabb76f8a3e4b3"
+    },
+    "diagram-browser": {
+      "score": 7,
+      "severity": "LOW",
+      "recommendation": "CAUTION",
+      "max_issue_severity": "MEDIUM",
+      "files": 5,
+      "coverage_percent": 80.0,
+      "partial": [
+        "export_pdf.py"
+      ],
+      "issues": [
+        {
+          "rule": "LP3",
+          "severity": "MEDIUM",
+          "file": "SKILL.md",
+          "line": 1
+        }
+      ],
+      "sha256": "b6a269c01a21fcee7dbf031d1ff9c9e2d7782091aee1ea131a91c523aba57031"
+    },
+    "diagram-mcp": {
+      "score": 7,
+      "severity": "LOW",
+      "recommendation": "SAFE",
+      "max_issue_severity": "MEDIUM",
+      "files": 3,
+      "coverage_percent": 100.0,
+      "partial": [],
+      "issues": [
+        {
+          "rule": "LP3",
+          "severity": "MEDIUM",
+          "file": "SKILL.md",
+          "line": 1
+        }
+      ],
+      "sha256": "cae36afc25f175aca30dc9756ed03318683a6c820fb511abfde3aa436bc7f6cd"
+    },
+    "impeccable": {
+      "score": 11,
+      "severity": "LOW",
+      "recommendation": "SAFE",
+      "max_issue_severity": "MEDIUM",
+      "files": 7,
+      "coverage_percent": 100.0,
+      "partial": [],
+      "issues": [
+        {
+          "rule": "AE4",
+          "severity": "MEDIUM",
+          "file": "SKILL.md",
+          "line": 1
+        },
+        {
+          "rule": "EA3",
+          "severity": "LOW",
+          "file": "LICENSE",
+          "line": 56
+        }
+      ],
+      "sha256": "d11601b22a5d03501985277263374b495251d68146855d218164da2665cc8dc3"
+    },
+    "webapp-testing": {
+      "score": 0,
+      "severity": "LOW",
+      "recommendation": "SAFE",
+      "max_issue_severity": "NONE",
+      "files": 2,
+      "coverage_percent": 100.0,
+      "partial": [],
+      "issues": [],
+      "sha256": "cd009e7f78996ab9c979e3e391f7817edeb9ca26dbc36f12d280b816b8acffd6"
+    },
+    "openspec-flow": {
+      "score": 12,
+      "severity": "LOW",
+      "recommendation": "SAFE",
+      "max_issue_severity": "MEDIUM",
+      "files": 2,
+      "coverage_percent": 100.0,
+      "partial": [],
+      "issues": [
+        {
+          "rule": "AE4",
+          "severity": "MEDIUM",
+          "file": "SKILL.md",
+          "line": 1
+        },
+        {
+          "rule": "AE4",
+          "severity": "MEDIUM",
+          "file": "ui.md",
+          "line": 1
+        }
+      ]
+    }
+  }
+}

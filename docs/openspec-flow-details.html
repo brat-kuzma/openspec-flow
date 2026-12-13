@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSpecFlow · От задачи до проверки на стенде</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #172e28;
+  --green: #165b47;
+  --muted: #475f57;
+  --line: #cbd6ce;
+  --paper: #f3f5ef;
+  --tint: #e3efe7;
+  --white: #fffefa;
+  --rust: #934121;
+  font: 16px/1.57 system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, ol, ul, figure { margin: 0 }
+body { overflow-wrap: anywhere }
+main { width: min(1190px, 94%); margin: auto; padding: 32px 0 56px }
+header { padding: 0 0 28px; border-bottom: 1px solid var(--line) }
+.brand, .caption, .kicker, .example b, .nav-title {
+  font: 650 12px/1.45 ui-monospace, Menlo, monospace;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.brand { display: flex; justify-content: space-between; gap: 12px; color: var(--green) }
+h1 { margin: 24px 0 12px; font-size: clamp(32px, 4vw, 52px); line-height: 1.09; letter-spacing: -.042em; text-wrap: balance }
+header p { max-width: 77ch; color: var(--muted); font-size: 17px }
+.layout { display: grid; grid-template-columns: 262px minmax(0,1fr); gap: clamp(24px, 4vw, 60px); align-items: start; margin-top: 28px }
+a { color: var(--green); text-underline-offset: .2em }
+a:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px }
+nav { position: sticky; top: 20px; max-height: calc(100dvh - 40px); overflow: auto; padding: 4px }
+.nav-title, .caption { color: var(--muted) }
+nav ol { list-style: none; padding: 0; margin-top: 12px }
+nav li { position: relative; padding-bottom: 5px }
+nav li:not(:last-child)::before { position: absolute; content: ""; top: 30px; bottom: -16px; left: 18px; border-left: 1px solid #9aafa3 }
+nav li:nth-child(n+7)::before { border-left-style: dashed }
+nav a { display: flex; align-items: center; gap: 12px; padding: 6px 4px; text-decoration: none; border-radius: 6px; color: var(--ink); font-weight: 650; line-height: 1.32 }
+nav a:hover, nav a:focus-visible { background: #e2ebe2 }
+nav small { font-size: 13px; font-weight: 450; display: block; color: var(--muted); margin-top: 2px }
+nav em { display: grid; place-items: center; position: relative; flex: 0 0 29px; height: 29px; background: var(--green); border-radius: 50%; color: white; font: 600 12px ui-monospace, Menlo, monospace }
+nav .optional em { color: var(--green); border: 1px dashed var(--green); background: var(--paper) }
+nav .note { border-top: 1px solid var(--line); padding: 13px 0 0; margin-top: 12px; font-size: 13px; color: var(--muted) }
+article { background: var(--white); border: 1px solid var(--line); padding: clamp(20px, 3vw, 36px); border-radius: 12px; scroll-margin-top: 20px }
+article + article { margin-top: 20px }
+article:target { border-color: var(--green); box-shadow: inset 4px 0 var(--green) }
+.kicker { color: var(--green); margin-bottom: 9px }
+h2 { font-size: clamp(23px, 2.3vw, 31px); letter-spacing: -.025em; line-height: 1.17; text-wrap: balance }
+h3 { font-size: 19px; line-height: 1.35; letter-spacing: -.01em; margin: 23px 0 9px }
+.input { color: var(--muted); margin-top: 12px }
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 18px 0 20px }
+.steps li { position: relative; padding-left: 31px; counter-increment: step }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 2px; color: var(--green); background: var(--tint); width: 21px; height: 21px; border-radius: 5px; font: 650 13px/21px ui-monospace, Menlo, monospace; text-align: center }
+.steps li + li { margin-top: 12px }
+.example { background: #f7f1e7; color: #4a3c2b; padding: 15px 18px; border-radius: 7px; margin: 18px 0 }
+.example b { color: var(--rust); display: block; margin-bottom: 4px }
+.outcome { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px }
+.outcome strong, .decision strong { color: var(--green) }
+.decision { background: var(--tint); border-left: 3px solid var(--green); padding: 13px 17px; margin: 16px 0 0; border-radius: 0 6px 6px 0 }
+code { padding: 1px 4px; border-radius: 3px; background: #eaf0e8; color: #204637; font: .9em/1.45 ui-monospace, Menlo, monospace }
+table { border-collapse: collapse; width: 100%; text-align: left; font-size: 15px; line-height: 1.45; margin: 16px 0 20px }
+th, td { padding: 11px 12px; vertical-align: top; border-bottom: 1px solid var(--line) }
+thead th { background: #edf2eb; font-weight: 600; color: var(--green) }
+tbody th { width: 24% }
+figure { margin: 18px 0 12px }
+.compact-phases { display: none }
+svg { display: block; width: 100%; height: auto }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 6px }
+footer { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; gap: 20px; justify-content: space-between; font-size: 14px; color: var(--muted) }
+@media (max-width: 910px) {
+  main { width: min(94%, 780px); padding-top: 22px }
+  .layout { grid-template-columns: minmax(0,1fr); gap: 20px }
+  nav { position: static; max-height: none; overflow: visible }
+  nav ol { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
+  nav li { padding: 0 }
+  nav li::before { display: none }
+  nav a { height: 100%; padding: 9px 7px; gap: 8px; background: #e8eee6 }
+  nav small { font-size: 12px }
+}
+@media (max-width: 620px) {
+  main { width: calc(100% - 28px) }
+  .brand { font-size: 10px; letter-spacing: .025em; flex-wrap: wrap }
+  header { padding-bottom: 19px }
+  header p { font-size: 16px }
+  h1 { margin: 18px 0 12px }
+  .layout { margin-top: 15px }
+  nav ol { display: block }
+  nav li:not(:last-child)::before { display: block; left: 18px }
+  nav a { padding: 6px 4px; gap: 10px; background: transparent }
+  nav small { display: inline; margin-left: 8px; font-size: 13px }
+  nav a span { font-size: 15px }
+  article { padding: 19px 16px; scroll-margin-top: 8px }
+  .steps li { padding-left: 28px }
+  table, tbody, tr, td, th { display: block }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  tbody th { width: 100%; padding: 10px 0 3px; border-bottom: 0; color: var(--green) }
+  td { padding: 4px 0; border: 0 }
+  td[data-title]::before { content: attr(data-title) " · "; color: var(--muted); font-weight: 600 }
+  tr { border-bottom: 1px solid var(--line); padding-bottom: 9px }
+  figure svg { display: none }
+  .compact-phases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 8px; margin-bottom: 12px; font-size: 14px; font-weight: 650; text-align: center }
+  .compact-phases span { display: grid; align-items: center; position: relative; border: 1px solid #8ba99c; border-radius: 6px; background: #edf4ee; padding: 10px 4px }
+  .compact-phases span:first-child, .compact-phases span:last-child { grid-column: span 2 }
+  .compact-phases span:nth-child(2)::before, .compact-phases span:nth-child(3)::before,
+  .compact-phases span:nth-child(2)::after, .compact-phases span:nth-child(3)::after { content: "↓"; position: absolute; width: 100%; color: var(--green); font: 20px/30px system-ui }
+  .compact-phases span::before { bottom: 100% }
+  .compact-phases span::after { top: 100% }
+  figcaption { padding: 12px; background: #eef2ea; border-radius: 5px; font-size: 15px }
+  footer { flex-direction: column }
+}
+@media print {
+  main { width: 100%; padding: 0 }
+  .layout { display: block }
+  nav, footer a { display: none }
+  article { border: 0; padding: 0; margin: 20px 0 }
+  h2, h3, .kicker { break-after: avoid }
+  li, tr, .example, figure, .decision, .outcome { break-inside: avoid }
+}
+</style>
+</head>
+<body>
+<main id="top">
+<header>
+  <div class="brand"><span>OpenSpecFlow / 1.17.0</span><span>Подробный маршрут</span></div>
+  <h1>От задачи до проверки на стенде</h1>
+  <p>Как агент и разработчик проводят одно изменение через OpenSpec. На примере экспорта заказов в CSV проследим путь от требования до проверки готового файла.</p>
+</header>
+<div class="layout">
+  <nav aria-label="Маршрут изменения">
+    <p class="nav-title"><a href="openspec-flow.html">← Обзорная схема</a></p>
+    <ol>
+      <li><a href="#explore"><em>01</em><span>Explore<small>Проблема и границы</small></span></a></li>
+      <li><a href="#propose"><em>02</em><span>Propose<small>Требования и дизайн</small></span></a></li>
+      <li><a href="#visual-review"><em>03</em><span>Visual Review<small>Выбор схем и согласование</small></span></a></li>
+      <li><a href="#qa-plan"><em>04</em><span>QA Plan<small>Выбор тестов и сценарии</small></span></a></li>
+      <li><a href="#plan"><em>05</em><span>Plan<small>Фазы и зависимости</small></span></a></li>
+      <li><a href="#apply"><em>06</em><span>Apply<small>Код, проверки и ревью фаз</small></span></a></li>
+      <li><a href="#qa-recheck"><em>07</em><span>QA Recheck<small>Обязательная сверка</small></span></a></li>
+      <li class="optional"><a href="#regression"><em>08</em><span>Regression<small>Накопленные тесты релиза</small></span></a></li>
+      <li class="optional"><a href="#deploy"><em>09</em><span>Deploy<small>По выбору · сборка и стенд</small></span></a></li>
+      <li class="optional"><a href="#qa-run"><em>10</em><span>QA Run<small>По выбору · после Deploy</small></span></a></li>
+    </ol>
+    <p class="note">После успешного QA Recheck изменение можно завершить. Для проверки на стенде нужны Deploy и QA Run.</p>
+  </nav>
+
+  <div class="stages">
+    <article id="explore">
+      <p class="kicker">01 / Explore</p>
+      <h2>Какую проблему решаем?</h2>
+      <p class="input">Разработчик описывает задачу, показывает пример и объясняет, что сейчас мешает пользователю.</p>
+      <ol class="steps">
+        <li><strong>Проследить текущее поведение.</strong> Агент находит точку входа, читает действующие спецификации, код и тесты. Показывает, какие компоненты уже решают часть задачи.</li>
+        <li><strong>Очертить границы.</strong> Вместе с разработчиком уточняет пользователей, ожидаемый результат и исключения. Отмечает затронутые контракты, зависимости и риски.</li>
+        <li><strong>Проверить технологический профиль.</strong> Команда <code>flow.mjs discover</code> показывает манифесты и CI. Агент сверяет их с тестами, зависимостями и командами сборки. Для каждого модуля фиксирует стек, версии, каталоги тестов и способ получения результата. Для межсервисных тестов указывает отдельный набор.</li>
+        <li><strong>Выбрать маршрут.</strong> Разработчик подтверждает границы UI, режим проверки, Regression, Deploy и QA Run. Для выпуска флоу предлагает регресс перед выкладкой. Если ответ зависит от устройства системы, агент сначала проверяет соответствующее предположение.</li>
+      </ol>
+      <h3 id="ui">Меняется ли интерфейс?</h3>
+      <p>Если экран остаётся прежним, выберите <code>none</code>. Для UI согласуйте поддерживаемые устройства и один из режимов. Действующий стиль сохраняется, пока разработчик явно не выбрал редизайн.</p>
+      <table aria-label="Режимы работы с интерфейсом">
+        <thead><tr><th>Режим</th><th>Как проверяем</th></tr></thead>
+        <tbody>
+        <tr><td>Basic</td><td>Локальные инструкции Impeccable, статический HTML-макет и наблюдения человека. Подходит для закрытой сети без движка и Playwright.</td></tr>
+        <tr><td>Standard</td><td>Дополнительно нужен локальный движок Impeccable и браузер. Сохраняем обезличенный PNG для согласованного макета и версии кода.</td></tr>
+        <tr><td>Full</td><td>Дополнительно Webapp Testing и набор Playwright в профиле проекта. Проверяем поведение интерфейса в браузере.</td></tr>
+        </tbody>
+      </table>
+      <p>При ограничениях обсудите другой режим. Автоматического переключения нет. <a href="security-review.html">Проверка безопасности комплекта</a></p>
+      <div class="example"><b>Экспорт заказов</b>Менеджер вручную копирует строки из списка. Нужно выгрузить доступные ему заказы за период. Согласуем часовой пояс, границы периода и поведение при пустой выборке. Отправку файла по почте оставляем за рамками задачи.</div>
+      <p class="outcome"><strong>Результат.</strong> Разработчик подтверждает границы и маршрут. Агент создаёт папку изменения <code>openspec/changes/&lt;change&gt;/</code> и сохраняет решения в <code>workflow.json</code>. С этого места можно продолжить в другом чате.</p>
+    </article>
+
+    <article id="propose">
+      <p class="kicker">02 / Propose</p>
+      <h2>Что должно измениться в системе?</h2>
+      <p class="input">Агент берёт согласованный объём работы и сопоставляет его с текущей архитектурой.</p>
+      <ol class="steps">
+        <li><strong>Описать цель.</strong> В <code>proposal.md</code> зафиксировать причину изменения, ожидаемый эффект, область работ и затронутые компоненты.</li>
+        <li><strong>Уточнить поведение.</strong> В <code>specs/</code> записать новые и изменённые требования через наблюдаемые сценарии. Сверить их с существующими контрактами.</li>
+        <li><strong>Спроектировать решение.</strong> В <code>design.md</code> описать поток данных, ответственность модулей, ошибки, совместимость и альтернативы. Наметить границы фаз и сформулировать вопросы для ревью.</li>
+        <li><strong>Подготовить задачи.</strong> В <code>tasks.md</code> перечислить основные изменения. Детальный порядок и проверки по фазам появятся на этапе Plan.</li>
+      </ol>
+      <div class="example"><b>Экспорт заказов</b>Предлагаем использовать правила доступа из списка заказов. Сервис выборки отдаёт разрешённые записи, отдельный компонент кодирует их в CSV. API отвечает за параметры запроса и передачу файла.</div>
+      <p class="outcome"><strong>Готово к ревью.</strong> OpenSpec подтверждает комплектность и валидность материалов. Разработчик видит, что меняется, какие решения предложены и какие вопросы открыты.</p>
+    </article>
+
+    <article id="visual-review">
+      <p class="kicker">03 / Visual Review</p>
+      <h2>Согласен ли разработчик с архитектурой?</h2>
+      <p class="input">На руках есть предложение, дизайн и вопросы к нему. До генерации агент уточняет, какие представления нужны разработчику.</p>
+      <ol class="steps">
+        <li><strong>Выбрать диаграммы.</strong> Агент объясняет, на какой вопрос отвечает каждая схема. Разработчик выбирает одну, несколько, свой вариант или текстовое HTML-ревью без рисунков. Решение сохраняется в <code>workflow.json</code>.</li>
+        <li><strong>Собрать комплект.</strong> Для каждого выбранного рисунка агент вызывает Diagram Design. Штатный Continue собирает <code>diagrams/index.html</code> с пояснениями и ссылками на отдельные представления.</li>
+        <li><strong>Сверить с дизайном.</strong> Flow проверяет автономность HTML и геометрию каждого выбранного рисунка. Агент показывает предложение и схемы. Объясняет изменения границ, зависимостей и обработки ошибок.</li>
+        <li><strong>UI Design.</strong> Сопоставьте исходный экран и макет Impeccable в <code>ui/preview.html</code>. Подтвердите макет отдельно от архитектуры. Отказ от диаграмм сохраняет этот шаг. Правка макета или встроенных стилей требует нового просмотра.</li>
+      </ol>
+      <p>Для HTML, анимаций, SVG и четырёх форматов импорта достаточно локального ядра Diagram Design. Экспорт PNG и PDF и сервер MCP подключаются отдельно. <a href="examples/date-range.html">Пример с фильтром дат</a> · <a href="security-review.html#checks">Проверки комплекта</a></p>
+      <div class="example"><b>Экспорт заказов</b>На схеме компонентов видно, кто отвечает за права доступа. На диаграмме последовательности видно, в какой момент запрос получает список доступных заказов и когда начинается выдача CSV.</div>
+      <div class="decision"><strong>Решение разработчика.</strong> «Схемы и описание показывают ожидаемую архитектуру? Что нужно изменить?» При замечаниях агент корректирует дизайн, пересобирает затронутые представления и снова показывает комплект.</div>
+      <p class="outcome"><strong>Переход к QA Plan.</strong> Согласие привязано к просмотренной версии исходных материалов и HTML. Правка утверждённого решения требует повторного ревью.</p>
+    </article>
+
+    <article id="qa-plan">
+      <p class="kicker">04 / QA Plan</p>
+      <h2>Как поймём, что фича работает?</h2>
+      <p class="input">По требованиям и утверждённому дизайну агент готовит критерии приёмки до написания кода.</p>
+      <ol class="steps">
+        <li><strong>Уточнить выбор тестов.</strong> Учесть пожелания разработчика или предложить набор и дождаться ответа. Можно выбрать любую комбинацию unit, интеграционных и мутационных проверок либо «без тестов». Выбор фиксируется в <code>workflow.json</code>.</li>
+        <li><strong>Проверить существующее покрытие.</strong> Для каждого правила найти подходящие тесты и решить, какие переиспользовать, изменить или добавить. Записать для каждого сценария модуль, фреймворк, место хранения, окружение, команду из профиля и участие в регрессе. Для нового стека разработчик согласует предложенный набор инструментов.</li>
+        <li><strong>Описать сценарии.</strong> Дать каждому ID, ссылку на требование, исходные данные, действие, ожидаемое поведение и способ наблюдения. Проверить обычный случай, границы, ошибки и побочные эффекты там, где они существенны.</li>
+        <li><strong>Согласовать план.</strong> Показать разработчику, чем будет подтверждён каждый пункт. При выборе «без тестов» указать, какое поведение или какой артефакт агент сможет проверить вручную.</li>
+        <li><strong>Для UI.</strong> Зафиксируйте QA-UI-ID, сценарии ввода, пустой выдачи, ошибок, фокус и размеры. В Basic возможна ручная приёмка. Для Full нужен выбранный набор Playwright.</li>
+      </ol>
+      <h3>Пример согласованного QA Plan для CSV</h3>
+      <table aria-label="Пример сценариев приёмки">
+        <thead><tr><th>Требование</th><th>Проверка</th><th>Ожидание</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">QA-01 · Период</th><td data-title="Проверка">Unit и мутации. Взять заказы точно на обеих границах периода.</td><td data-title="Ожидание">Начало включено, конец исключён. Тест замечает замену &lt; на ≤.</td></tr>
+          <tr><th scope="row">QA-02 · Доступ</th><td data-title="Проверка">Интеграционный тест. Запросить экспорт за период со своим и чужим заказом.</td><td data-title="Ожидание">В файле ровно одна строка данных с ID своего заказа.</td></tr>
+          <tr><th scope="row">QA-03 · Формат</th><td data-title="Проверка">Unit. Сформировать CSV для поля с запятой и кавычками. Прочитать независимым парсером.</td><td data-title="Ожидание">Значение поля совпадает с исходным, число колонок сохраняется.</td></tr>
+          <tr><th scope="row">QA-04 · Пустая выборка</th><td data-title="Проверка">Интеграционный тест. Запросить период без заказов через API.</td><td data-title="Ожидание">Ответ 200, CSV содержит только заголовок.</td></tr>
+        </tbody>
+      </table>
+      <p class="outcome"><strong>Результат.</strong> Утверждённый <code>qa-plan.md</code>. Те же ID попадут в Plan, задачи реализации и обязательную сверку QA Recheck.</p>
+    </article>
+
+    <article id="plan">
+      <p class="kicker">05 / Plan</p>
+      <h2>Как разбить реализацию на проверяемые фазы?</h2>
+      <p class="input">Агент сопоставляет предложение, спецификации, согласованный дизайн, диаграммы и QA Plan с предварительным списком задач.</p>
+      <ol class="steps">
+        <li><strong>Определить границы.</strong> Найти модули, которые меняются вместе, их контракты и направление зависимостей. В проекте с Clean Architecture учесть границы домена, сценариев использования и адаптеров.</li>
+        <li><strong>Сформулировать результат каждой фазы.</strong> Выделить небольшую законченную часть, которую можно показать, проверить и доработать отдельно. Для простой правки достаточно одной фазы.</li>
+        <li><strong>Расставить зависимости.</strong> Указать, какие данные или интерфейсы нужны для старта. Работы с согласованным общим контрактом можно вести параллельно. Зависимая фаза ждёт ревью предыдущей.</li>
+        <li><strong>Привязать проверки.</strong> Распределить ID из QA Plan по фазам и задачам. Если сценарий проходит через несколько модулей, указать, где проверяем части и где подтверждаем итог через публичный интерфейс.</li>
+        <li><strong>Назначить точки ревью.</strong> Для каждой фазы определить критерий готовности и вопрос к архитектору. Если для продолжения понадобится изменить согласованный контракт, вернуть решение на Visual Review.</li>
+        <li><strong>Определить границы выпуска.</strong> Указать, что готово к отдельному релизу и какие фазы поставляются вместе. Для независимого выпуска выделить связанный OpenSpec change со своим полным циклом и возможностью отката.</li>
+        <li><strong>Фазы UI.</strong> Распределите QA-UI-ID по задачам. Если серверный контракт готов, экран и сервер можно разрабатывать параллельно.</li>
+      </ol>
+      <h3>Пример зависимостей для экспорта заказов</h3>
+      <figure>
+        <svg viewBox="0 0 760 208" role="img" aria-labelledby="plan-phases-title plan-phases-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="plan-phases-title">Четыре фазы экспорта заказов</title>
+          <desc id="plan-phases-desc">После согласования контракта выборку и запись CSV можно реализовать параллельно, а затем соединить их в API.</desc>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#47665a"/></marker>
+          </defs>
+          <g fill="none" stroke="#47665a" stroke-width="2" marker-end="url(#arrow)">
+            <path d="M204 84 H236 V48 H278"/>
+            <path d="M204 124 H236 V160 H278"/>
+            <path d="M480 48 H524 V84 H554"/>
+            <path d="M480 160 H524 V124 H554"/>
+          </g>
+          <g stroke="#8ba99c" stroke-width="1.5" fill="#edf4ee">
+            <rect x="4" y="64" width="200" height="80" rx="8"/>
+            <rect x="280" y="8" width="200" height="80" rx="8"/>
+            <rect x="280" y="120" width="200" height="80" rx="8"/>
+            <rect x="556" y="64" width="200" height="80" rx="8" fill="#d8eae0" stroke="#165b47"/>
+          </g>
+          <g text-anchor="middle" fill="#172e28" font-size="17" font-weight="650" font-family="system-ui, sans-serif">
+            <text x="104" y="99">1. Контракт</text>
+            <text x="380" y="43">2. Выборка</text>
+            <text x="380" y="155">3. Запись CSV</text>
+            <text x="656" y="99">4. Экспорт по API</text>
+          </g>
+          <g text-anchor="middle" fill="#365346" font-size="14" font-family="system-ui, sans-serif">
+            <text x="104" y="122">Период и поля</text>
+            <text x="380" y="66">Права и фильтр</text>
+            <text x="380" y="178">Формат и кавычки</text>
+            <text x="656" y="122">Проверка всего пути</text>
+          </g>
+        </svg>
+        <div class="compact-phases" aria-label="Зависимости фаз">
+          <span>1. Контракт</span><span>2. Выборка</span><span>3. Запись CSV</span><span>4. Экспорт по API</span>
+        </div>
+        <figcaption>После ревью контракта фазы 2 и 3 можно вести параллельно. Фаза 4 объединяет оба результата после их отдельных ревью.</figcaption>
+      </figure>
+      <table aria-label="Критерии готовности и ревью четырёх фаз">
+        <thead><tr><th>Фаза</th><th>Проверяемый результат</th><th>Вопрос архитектору</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Контракт</th><td data-title="Готовность">Согласованы состав строки и правило периода. Границы проверены по QA-01.</td><td data-title="Ревью">Можно ли применить правило периода независимо от HTTP и БД?</td></tr>
+          <tr><th scope="row">2. Выборка</th><td data-title="Готовность">На контрольных данных выборка возвращает только разрешённые записи. Часть QA-02.</td><td data-title="Ревью">Использует ли экспорт общую политику доступа?</td></tr>
+          <tr><th scope="row">3. Запись CSV</th><td data-title="Готовность">Парсер восстанавливает исходное значение поля. QA-03 пройден.</td><td data-title="Ревью">Можно ли заменить формат выгрузки без изменения выборки?</td></tr>
+          <tr><th scope="row">4. Экспорт по API</th><td data-title="Готовность">Из ответа API получен корректный файл. Закрыты QA-02 и QA-04.</td><td data-title="Ревью">Соблюдены ли контракты всех компонентов при совместной работе?</td></tr>
+        </tbody>
+      </table>
+      <div class="example"><b>Одно изменение или несколько</b>Эти четыре фазы выпускаются вместе, когда менеджер уже может скачать файл. Если экспорт за весь период нужен раньше фильтра по датам, можно выделить два самостоятельных изменения с отдельными критериями приёмки.</div>
+      <div class="decision"><strong>Решение разработчика.</strong> Проверить порядок, параллельные работы, точки ревью и границы релизов. До старта можно объединить фазы или разделить крупную фазу на части.</div>
+      <p class="outcome"><strong>Результат.</strong> В том же <code>tasks.md</code> задачи сгруппированы по фазам. У каждой есть зависимости, критерий готовности, ссылки на сценарии QA и отдельное ревью. Каждый пункт QA Plan закреплён за фазой. Комментарий <code>&lt;!-- after: 1,2 --&gt;</code> в заголовке указывает зависимости. Через <code>&lt;!-- checks: orders/unit --&gt;</code> можно назначить фазе подмножество согласованных проверок.</p>
+    </article>
+
+    <article id="apply">
+      <p class="kicker">06 / Apply</p>
+      <h2>Как реализовать и принять каждую фазу?</h2>
+      <p class="input">Работа начинается с фазы, для которой выполнены зависимости. Если фаза одна, достаточно одного общего прогона и одного ревью. Код, выбранные проверки и архитектурное ревью проходят один цикл на каждую фазу.</p>
+      <h3>Цикл одной фазы</h3>
+      <ol class="steps">
+        <li><strong>Сверить объём.</strong> Агент читает задачи фазы, её контракт, критерий готовности и связанные ID из QA Plan. Уточняет, какую версию кода и какие файлы предстоит проверить.</li>
+        <li><strong>Реализовать поведение и проверки.</strong> Написать код и выбранные тесты. Для исправления ошибки сначала воспроизвести её, затем убедиться, что проверка проходит после исправления.</li>
+        <li><strong>Выполнить прогон.</strong> Для отдельной фазы команда <code>flow &lt;change&gt; test &lt;номер&gt;</code> запускает её проверки из <code>openspec/testing.json</code>. Перед итоговым ревью <code>flow &lt;change&gt; test</code> прогоняет весь согласованный набор. Если выбран вариант «без тестов», агент фиксирует выбор и показывает наблюдаемый результат фазы.</li>
+        <li><strong>Проверить архитектуру фазы.</strong> Сабагент <code>openspec-architect</code> получает согласованный дизайн, правила проекта и изменения текущей фазы. Сверяет границы модулей, направление зависимостей и контракты. Для каждого отклонения указывает место, нарушенное решение, последствия и рекомендацию.</li>
+        <li><strong>Передать HTML разработчику.</strong> Разработчик изучает результат и выбирает дальнейший путь. После исправления кода повторяются затронутые проверки и ревью. Зависимые фазы ждут решения.</li>
+        <li><strong>UI Review.</strong> Независимый ревьюер сопоставляет исходный экран, макет и реализацию. Для каждого QA-UI-ID нужны факт и доказательство. Заключения архитектора и UI Reviewer объединяются в одном HTML для решения разработчика.</li>
+      </ol>
+      <h3>Что входит в отчёт о проверках</h3>
+      <table aria-label="Сведения о выбранных проверках в отчёте">
+        <thead><tr><th>Проверка</th><th>Что выполняем и сохраняем</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Unit</th><td>Проверяем отдельные правила, границы и ошибки. В отчёте видны команда, количество выполненных тестов, сбои и покрытие по настройкам проекта.</td></tr>
+          <tr><th scope="row">Интеграции</th><td>Вызываем публичный интерфейс с подконтрольными данными и проверяем ответ и побочные эффекты. Сохраняем результаты сценариев и сведения об окружении.</td></tr>
+          <tr><th scope="row">Мутации</th><td>После успешного базового прогона инструмент меняет код в изолированной копии. В отчёте видны обнаруженные и выжившие мутации. При выборе только мутаций базовый набор берётся из профиля.</td></tr>
+        </tbody>
+      </table>
+      <p>Профиль самого OpenSpecFlow использует <code>node:test</code>, <code>c8</code> и StrykerJS. В целевом проекте используются его команды. Полные отчёты остаются в локальных артефактах или CI. В <code>testing/summary.json</code> хранятся ID прогона, версии кода и профиля, команды, результаты и ссылки. При ошибке, пустом прогоне выбранной проверки или устаревшем отчёте фаза остаётся открытой.</p>
+      <div class="example"><b>Ревью фазы 2</b>Архитектор видит, что экспорт дублирует условие доступа из списка заказов. Он показывает оба участка кода и объясняет риск расхождения правил. Разработчик возвращает фазу на исправление. Работа над независимым форматом CSV может продолжаться.</div>
+      <h3>Итоговое ревью всей реализации</h3>
+      <p>После последней фазы архитектор рассматривает общий набор изменений и взаимодействие модулей. Он проверяет, совпадает ли собранная система с утверждённым дизайном, и передаёт разработчику <code>architecture-review/index.html</code> с итогами проверок и замечаниями.</p>
+      <div class="decision"><strong>Решение разработчика на каждом ревью.</strong> Принять результат, вернуть код на исправление, пересмотреть дизайн или принять конкретное отклонение с обоснованием. При изменении архитектуры агент рекомендует пересогласовать дизайн и заново пройти Visual Review, QA Plan, Plan и затронутые фазы Apply.</div>
+      <p class="outcome"><strong>Переход к QA Recheck.</strong> Задачи закрыты, результаты актуальны, а решения по фазам и итоговому HTML зафиксированы в <code>workflow.json</code>. При изменении проверенного кода повторяем соответствующие проверки и ревью.</p>
+    </article>
+
+    <article id="qa-recheck">
+      <p class="kicker">07 / QA Recheck · Обязательно</p>
+      <h2>Подтверждён ли каждый пункт QA Plan?</h2>
+      <p class="input">Агент сверяет утверждённый <code>qa-plan.md</code> с фактическим поведением принятой реализации, кодом тестов и результатами последнего прогона.</p>
+      <ol class="steps">
+        <li><strong>Пройти по всем ID.</strong> Для каждого пункта найти соответствующую фазу, реализацию, тест или наблюдаемый артефакт. Сверить версию кода с результатами прогона.</li>
+        <li><strong>Проверить смысл.</strong> Прочитать входные данные и утверждения теста. Проверить, ловит ли он нарушение требования. При выборе «без тестов» воспроизвести сценарий и изучить результат вручную.</li>
+        <li><strong>Записать вывод.</strong> В <code>qa-recheck.md</code> указать ожидаемый и фактический результат, доказательство и статус каждого ID. Возможные статусы — подтверждено, расхождение, недостаточно данных.</li>
+        <li><strong>Повторить сценарий UI.</strong> Для фильтра дат проверьте границы, сброс и ошибку ввода. Приложите наблюдение человека, если модель не видит изображений. Непроверенные состояния получают статус missing.</li>
+      </ol>
+      <div class="example"><b>QA-02 · Пробел в проверке</b>Тест подтверждает HTTP 200 и наличие вложения. Чтобы проверить права доступа, агент открывает CSV и сравнивает ID строк с ожидаемыми. Если в файле два заказа вместо одного, сценарий провален. Если содержимое файла недоступно, подтверждения пока нет.</div>
+      <p class="outcome"><strong>Условие завершения.</strong> Все ID подтверждены. При расхождении агент показывает пробел, возвращается в Apply и снимает согласования всех фаз. После исправления нужно заново пройти архитектурное ревью фаз и всей реализации, затем повторить QA Recheck. До этого завершение и Deploy заблокированы. Если Regression и Deploy пропущены, здесь можно завершить изменение.</p>
+    </article>
+
+    <article id="regression">
+      <p class="kicker">08 / Regression · Для выпуска</p>
+      <h2>Сохранилось ли поведение предыдущих версий?</h2>
+      <p class="input">Релиз может объединять несколько изменений. Агент проверяет чистую ревизию по полному Git SHA и согласованному профилю проекта. Регресс также можно запустить отдельно, без активного change.</p>
+      <ol class="steps">
+        <li><strong>Определить состав.</strong> Сверить профиль с манифестами и CI. Включить все наборы с <code>regression: true</code>, включая межсервисные. Выбор «без тестов» для конкретной правки сохраняет уже накопленные проверки релиза.</li>
+        <li><strong>Запустить команды модулей.</strong> Сборщики находят постоянные тесты в штатных каталогах. В спецификациях можно хранить ссылки на тесты. Для регресса доступны проверки покрытия и отдельно включаемый мутационный набор.</li>
+        <li><strong>Проверить общий результат.</strong> Сопоставить отчёты с одним коммитом. Непрошедший или пустой набор, пропущенные тесты, устаревшая ревизия либо отсутствие отчёта останавливают выпуск.</li>
+      </ol>
+      <h3>Пример одного релиза на трёх языках</h3>
+      <table aria-label="Профиль регресса на трёх языках">
+        <thead><tr><th>Модуль</th><th>Хранение и запуск</th><th>Что проверяем</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Заказы · Java</th><td data-title="Запуск">Тесты в src/test. Адаптер вызывает Gradle и читает результаты JUnit.</td><td data-title="Правило">Прежний список заказов и выгрузка применяют одинаковые права.</td></tr>
+          <tr><th scope="row">CSV · Rust</th><td data-title="Запуск">Встроенные тесты модуля и каталог tests. Адаптер вызывает Cargo.</td><td data-title="Правило">Старые форматы выгрузки по-прежнему читаются.</td></tr>
+          <tr><th scope="row">Контракты · Python</th><td data-title="Запуск">Набор в contracts/tests. Адаптер запускает pytest.</td><td data-title="Правило">Сервис и потребитель одинаково трактуют поля и ошибки.</td></tr>
+        </tbody>
+      </table>
+      <div class="example"><b>Регрессия в экспорте</b>Новое экранирование CSV проходит сценарии фичи, но старый импортёр больше не распознаёт поле со значением в кавычках. Межсервисный тест останавливает выпуск. После исправления повторяем регресс на новой ревизии.</div>
+      <p class="outcome"><strong>Результат.</strong> Сводные HTML и JSON лежат в <code>.openspec-artifacts/regression/&lt;run-id&gt;/</code>. В change остаётся <code>testing/regression.json</code>. После успешного прогона можно завершить маршрут или развернуть тот же коммит.</p>
+    </article>
+
+    <article id="deploy">
+      <p class="kicker">09 / Deploy · По выбору</p>
+      <h2>Какая сборка действительно попала на стенд?</h2>
+      <p class="input">Есть успешный QA Recheck, проверенная версия кода и результат Regression, если он выбран. Разработчик согласует целевой стенд и коммит.</p>
+      <ol class="steps">
+        <li><strong>Сверить исходники.</strong> Сопоставить Git-коммит с принятым кодом. Если после ревью внесены изменения, вернуться к затронутым проверкам.</li>
+        <li><strong>Собрать и развернуть.</strong> Использовать процесс CI/CD проекта, сохранить идентификатор сборки и ссылку на прогон. Применить предусмотренные дизайном настройки и миграции.</li>
+        <li><strong>Подтвердить версию.</strong> Проверить доступность стенда и фактически работающую ревизию. При сбое зафиксировать состояние и согласовать с разработчиком повторную попытку или откат.</li>
+      </ol>
+      <div class="example"><b>Экспорт заказов</b>CI завершил сборку, но стенд всё ещё отдаёт предыдущую версию сервиса. Агент ждёт развёртывания нужной ревизии и только затем передаёт её в QA Run.</div>
+      <p class="outcome"><strong>Результат.</strong> В <code>workflow.json</code> связаны адрес стенда, Git SHA, ревизия сборки и подтверждение из CI/CD. Если QA Run пропущен, маршрут завершается после проверки развёртывания.</p>
+    </article>
+
+    <article id="qa-run">
+      <p class="kicker">10 / QA Run · По выбору после Deploy</p>
+      <h2>Как ведёт себя развёрнутая версия?</h2>
+      <p class="input">Агент берёт стенд и ревизию из Deploy, а сценарии проверки через публичный интерфейс — из QA Plan.</p>
+      <ol class="steps">
+        <li><strong>Подготовить прогон.</strong> Повторно сверить сборку, настроить тестовые данные, пользователей и доступы. Указать, какие сценарии можно подтвердить на этом стенде.</li>
+        <li><strong>Проверить поведение.</strong> Выполнить запросы, проверить ответы, данные и побочные эффекты. По согласованию отдельно запустить мутации на изолированной копии этой же ревизии.</li>
+        <li><strong>Зафиксировать результат.</strong> В <code>qa-run.md</code> сохранить стенд, версию, ID сценариев, фактическое поведение и ссылки на отчёты. Удалить созданные для прогона тестовые данные.</li>
+      </ol>
+      <div class="example"><b>Экспорт заказов</b>На стенде менеджер скачивает файл за контрольный период. Агент разбирает CSV и сверяет строки, даты и права доступа. Затем повторяет выгрузку для пустого периода и проверяет заголовок.</div>
+      <p class="outcome"><strong>Итог.</strong> Если сценарии пройдены, агент показывает сводку и ссылки на материалы изменения. При сбое указывает сценарий, окружение и ревизию. Разработчик решает, исправить код или окружение. После новой выкладки проверяем новую сборку.</p>
+    </article>
+  </div>
+</div>
+<footer><span>OpenSpecFlow · OpenSpec 1.17.0</span><a href="#top">К началу схемы ↑</a></footer>
+</main>
+</body>
+</html>

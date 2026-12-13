@@ -1,0 +1,29 @@
+{
+  "skills": {
+    "impeccable": {
+      "repository": "https://github.com/pbakaus/impeccable",
+      "commit": "d5d8b7526ed8818e8715ae446ed60dc3d949c900",
+      "edition": "openspec-flow-offline",
+      "license": "Apache-2.0",
+      "sha256": "d11601b22a5d03501985277263374b495251d68146855d218164da2665cc8dc3"
+    },
+    "webapp-testing": {
+      "repository": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "edition": "openspec-flow-offline",
+      "license": "Apache-2.0",
+      "sha256": "cd009e7f78996ab9c979e3e391f7817edeb9ca26dbc36f12d280b816b8acffd6"
+    }
+  },
+  "reviewer": "ff313999fcfa4c1b3045c4a8feeef032002b2ead1870f8d1d520fe79cb1c3938",
+  "engine": {
+    "version": "0.1.42",
+    "sha256": {
+      "impeccable-darwin-arm64": "c040e2a2f1d766e37c0e94c46d64a6ef779bc083c2eb200cdefea4d567d0e4da",
+      "impeccable-darwin-x64": "a53e9e0c31a679e1a87b4232d7ca81441bfcbea7657a766a68204d25f0fc0220",
+      "impeccable-linux-x64": "13b32165c37a693bfc3f2a066f4f0ffe7941fa78740199ac3152f0ea8129a274",
+      "impeccable-linux-arm64": "4c87027de8f631e97ff9ce35abf6c5a4589fb533fe13c5d0110e11a526b5b3f8",
+      "impeccable-windows-x64.exe": "1f8e4e5295291402ef34009e4614f33745641947e42498ff975490d6bf0c16a1"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "modules": [
+    {
+      "name": "flow",
+      "directory": ".",
+      "stack": "Node.js",
+      "sources": ["openspec/workflow"],
+      "checks": [
+        {
+          "kind": "unit",
+          "framework": "node:test",
+          "directoryTests": "tests/unit",
+          "command": ["node", "--test", "--test-reporter=tap", "--test-reporter-destination={result}", "--test-reporter=junit", "--test-reporter-destination={out}/junit.xml", "tests/unit/*.test.mjs"],
+          "format": "tap",
+          "regression": true
+        },
+        {
+          "kind": "integration",
+          "framework": "node:test + OpenSpec 1.17.0",
+          "directoryTests": "tests",
+          "command": ["c8", "--all", "--include=openspec/workflow/**/*.mjs", "--reports-dir={out}/coverage", "--reporter=cobertura", "--reporter=html", "node", "--test", "--test-reporter=tap", "--test-reporter-destination={result}", "--test-reporter=junit", "--test-reporter-destination={out}/junit.xml", "tests/flow.test.mjs", "tests/diagrams.test.mjs"],
+          "format": "tap",
+          "regression": true
+        },
+        {
+          "kind": "mutation",
+          "framework": "StrykerJS 9.4.0",
+          "directoryTests": "tests/unit",
+          "baseline": ["node", "--test", "--test-reporter=tap", "--test-reporter-destination={result}", "tests/unit/*.test.mjs"],
+          "baselineFormat": "tap",
+          "command": ["stryker", "run", "openspec/workflow/testing/stryker.config.mjs"],
+          "format": "stryker",
+          "regression": false
+        }
+      ]
+    }
+  ]
+}

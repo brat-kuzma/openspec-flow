@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заключение архитектора · OpenSpecFlow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#19332c;font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:clamp(18px,4vw,44px);overflow-wrap:anywhere}
+header,footer{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;font-size:.9rem;font-weight:600}
+header{padding-bottom:16px;border-bottom:1px solid #bacdc1}a{color:#095b43;text-underline-offset:3px}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;letter-spacing:-.045em;margin:30px 0 18px}
+h2{font-size:1.28rem;letter-spacing:-.02em;margin:0 0 10px}p{margin:8px 0}ol,ul{padding-left:1.3rem;margin:8px 0}
+li+li{margin-top:12px}section{margin:20px 0;padding:clamp(15px,3vw,23px);background:#fffefa;border:1px solid #c4d3ca;border-radius:14px}
+.lead{color:#fff;background:#155441;border:0}.decision{background:#faecde;border-color:#e7c4a3}
+code{font-size:.91em}summary{cursor:pointer}small{display:block;color:#3d5a51}
+</style></head>
+<body><main>
+<header><span>OpenSpecFlow · 1.17.0</span><a href="../../../../docs/openspec-flow.html">Открыть схему процесса ↗</a></header>
+<h1>Ревью OpenSpecFlow</h1>
+<small>12 декабря 2026 · ветка codex/testing-and-regression · рабочая версия</small>
+<section class="lead"><h2>Блокирующих замечаний не осталось</h2>
+<p>Архитектор повторно проверил исправления. Для небольшой задачи достаточно одной фазы, одного архитектурного ревью и наблюдаемых критериев приёмки. Релизный регресс можно запустить отдельно.</p></section>
+<section class="decision"><h2>Нужно решение разработчика</h2>
+<p>Главная цена процесса — повторное ревью всех фаз при провале итогового QA Recheck. Архитектор рекомендует сохранить это правило до появления данных о затратах в реальных проектах.</p>
+<p>Выберите в чате, принять ли результат, вернуть код на доработку или пересмотреть дизайн. Решение ещё не записано.</p></section>
+<section><h2>Что обнаружил архитектор</h2>
+<ol>
+<li><strong>Можно было потерять сценарий.</strong> Вложенный пункт QA Plan пропускался. Теперь <code>plan.mjs</code> учитывает отступы и разные маркеры списка. Добавлен тест смешанного списка.</li>
+<li><strong>Проверки могли браться из чужого заголовка.</strong> При двух одинаковых номерах фазы CLI мог перейти к ручной приёмке. Теперь заголовок один для зависимостей и набора проверок, повторный номер блокирует Plan.</li>
+<li><strong>Схема занижала объём повторного ревью.</strong> При статусах <code>fail</code> и <code>missing</code> в QA Recheck снимаются согласования всех фаз. Это отражено в <a href="../../../../docs/openspec-flow-details.html#qa-recheck">описании этапа</a> и в инструкциях агента.</li>
+</ol>
+<p>В ходе предыдущего прохода также ограничили пути модулей, привязали отчёты к версии плана и результата, разделили наборы фаз и общий прогон. Выбор из старого change служит подсказкой и требует подтверждения.</p></section>
+<section><h2>Проверки рабочей версии</h2>
+<p>Архитектор работал с кодом, схемой и тестами. Результаты локального запуска приведены отдельно.</p>
+<ul><li><b>QA-01 и QA-03.</b> 10 интеграционных тестов с OpenSpec 1.17.0. Проверены выбор диаграмм и тестов, ручная приёмка, перенос старых решений, ревью фаз, полнота сверки и привязка выпуска к коммиту. Покрытие строк в openspec/workflow при этом прогоне — 92,9 %.</li>
+<li><b>QA-02.</b> 6 модульных проверок. Тесты CLI воспроизвели выбор модулей, ошибки и изменение профиля. Тесты обнаружили все 247 мутаций StrykerJS в <code>plan.mjs</code>. Область мутационной проверки ограничена этим модулем.</li>
+<li><b>QA-04.</b> Проверены схема, спецификация изменения, скилл и офлайн-навигация по десяти этапам на пяти ширинах экрана от 320 до 1366 пикселей.</li></ul>
+<details><summary>Версии локальных прогонов</summary><p>CLI · 9913d7cf-1095-408a-93ee-4e8b1a73ee38</p><p>Модульные и мутационные · 9a9c6ebc-0d4b-453d-a964-bfdaeaa1f21e</p></details></section>
+<section><h2>Границы проверки</h2>
+<p>В этом репозитории проверен стек Node.js. Для других стеков требуются согласованные команды проекта и совместимые отчёты. Корпоративный Qwen, реальные сборки Java, Python и Rust и развёртывание в CI/CD не запускались.</p>
+<p>CLI проверяет полноту данных и версии. Смысл доказательств и соответствие архитектуре оценивают агент и разработчик.</p></section>
+<footer><a href="../diagrams/index.html">Ревью дизайна</a><a href="../../../../docs/openspec-flow-details.html#apply">Как проходит Apply ↗</a></footer>
+</main></body></html>

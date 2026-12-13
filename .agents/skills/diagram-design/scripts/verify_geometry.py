@@ -73,6 +73,9 @@ import html
 import math
 import re
 import sys
+
+sys.dont_write_bytecode = True
+import diagram_io
 from pathlib import Path
 
 ASSET_DIR = Path(__file__).resolve().parent.parent / "assets"
@@ -996,7 +999,7 @@ def check(path: Path) -> list[str]:
     offsets and line numbers still point into the original file.
     """
 
-    source = path.read_text(encoding="utf-8")
+    source = diagram_io.input_file(path).read_text(encoding="utf-8")
     spans = svg_spans(source)
     if len(spans) <= 1:
         return check_source(path, source)

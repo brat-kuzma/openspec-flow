@@ -198,7 +198,7 @@ When the source has more than the level allows, cut in this order and stop as so
 2. **Exact duplicates** — N identical workers/replicas/shards become one node labeled `Worker ×N`.
 3. **Leaf clusters** — a container whose children are all leaves collapses to the container: `Core Services` replaces its three boxes. The extractor lists these under *collapsible groups*.
 4. **Degree-1 sinks that don't change the story** — a monitoring hook, a log bucket, an archive tier.
-5. **Cross-cutting infrastructure** — logging, metrics, secrets, CI. At `simplified` these go without asking; at `balanced` keep at most one, and only if the diagram is about it.
+5. **Cross-cutting infrastructure** — logging, metrics, secrets, CI. At the agreed `simplified` level record these omissions in the ledger; at `balanced` keep at most one, and only if the diagram is about it.
 6. **Still over?** Split into overview + detail. Splitting beats shrinking.
 
 Anything cut in steps 2–6 goes in the fidelity ledger (§5). Step 1 doesn't need reporting.
