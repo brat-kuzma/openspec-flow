@@ -31,6 +31,8 @@ qwen --version
 
 ## 2. Что должно лежать в целевом проекте
 
+Для [установки через Qwen](../README.md#быстрый-старт-в-qwen-code) нужен доступ на чтение к одобренному клону и разрешение на личный скилл в `~/.qwen/skills/openspec-flow-install/`. Однократная команда `node tools/flow-install.mjs register` выполняется из клона Flow. Команда `/openspec-flow-install` выполняется в Qwen из целевого проекта. Для ручной установки личный скилл не требуется. Не переноси в проект локальный файл регистрации с путём к клону.
+
 | Готово | Путь или функция | Источник и назначение |
 | --- | --- | --- |
 | ☐ | [openspec/schemas/visual-review/](../openspec/schemas/visual-review/) | Вся папка со схемой и шаблонами из того же коммита OpenSpecFlow. |
@@ -145,6 +147,6 @@ python3 -I -B openspec/extensions/diagram-mcp/mcp_server.py --directory "$PWD/do
 
 ## 6. Только для разработки самого OpenSpecFlow
 
-- Node.js 22.23+ по рекомендациям проекта, OpenSpec 1.17.0 в PATH, Git и Python 3.10+. Базовый запуск — `node --test tests/unit/*.test.mjs tests/flow.test.mjs tests/diagrams.test.mjs`.
+- Node.js 22.23+ по рекомендациям проекта, OpenSpec 1.17.0 в PATH, Git и Python 3.10+. Базовый запуск — `node --test tests/unit/*.test.mjs tests/flow.test.mjs tests/diagrams.test.mjs tests/install.test.mjs`.
 - Для интеграционного покрытия из профиля — `c8@11.0.0`. Для мутаций модуля Plan — `@stryker-mutator/core@9.4.0`. Команды `c8` и `stryker` должны быть в PATH, включая запуск из временной копии.
 - Для просмотра HTML-страниц документации достаточно современного браузера. Локальный сервер, UI-скиллы и внешняя сеть для этого не требуются.

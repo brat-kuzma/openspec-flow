@@ -15,9 +15,41 @@ OpenSpecFlow рассчитан на **OpenSpec 1.17.0** и Qwen Code CLI. Фл�
 суммы записаны в [`diagram-design.lock.json`](openspec/workflow/diagram-design.lock.json),
 лицензия лежит [рядом со скиллом](.agents/skills/diagram-design/LICENSE).
 
-В репозитории хранятся готовые локальные редакции Diagram Design, Impeccable и Webapp Testing вместе с лицензиями. Qwen загружает инструкции из проекта. Модель инференса не участвует в установке и обновлении. Для переноса достаточно согласованного снимка этой версии. Не скачивай заново сторонние скиллы.
+В репозитории хранятся готовые локальные редакции Diagram Design, Impeccable и Webapp Testing вместе с лицензиями. Qwen загружает инструкции из проекта. При подключении Qwen использует подготовленный комплект без доработки сторонних скиллов. Для переноса достаточно согласованного снимка этой версии. Не скачивай заново сторонние скиллы.
+
+## Быстрый старт в Qwen Code
+
+Один раз зарегистрируй **[openspec-flow-install](.agents/skills/openspec-flow-install/SKILL.md)** в личном каталоге Qwen. Затем в каждом целевом проекте вызывай **`/openspec-flow-install`**. Для работы над фичей после установки используй `/openspec-flow`.
+
+1. Возьми одобренную локальную копию **ветки `codex/testing-and-regression`**. Храни её отдельно от рабочих проектов. До запуска проверь [зависимости](docs/dependencies.md) и [отчёт безопасности](docs/security-review.html). Для Diagram Design требуется решение ИБ по рекомендации DO_NOT_INSTALL. Если доступ к GitHub разрешён, используй команду ниже. При наличии клона обнови эту ветку через `git pull --ff-only`.
+
+   ```sh
+   git clone --branch codex/testing-and-regression --single-branch https://github.com/brat-kuzma/openspec-flow.git
+   ```
+
+2. Из корня одобренного клона выполни одну команду.
+
+   ```sh
+   node tools/flow-install.mjs register
+   ```
+
+   Команда создаёт только `~/.qwen/skills/openspec-flow-install/SKILL.md` с путём к локальному комплекту. Сохрани клон на месте. Повторный запуск с тем же содержимым безопасен. Если путь или инструкция изменились, сохрани прежнюю папку установщика вне каталогов скиллов и зарегистрируй заново.
+
+3. Открой новую сессию Qwen Code **из корня целевого Git-проекта** с первым коммитом. Проверь `/skills` и введи:
+
+   ```text
+   /openspec-flow-install
+   ```
+
+   Установщик сверит окружение и покажет план, конфликты и требуемые настройки. Запись в проект начинается после твоего подтверждения. При наличии конфликта сначала согласуйте его разрешение. Выбор профиля OpenSpec глобальный. Если недоступен Continue change, установщик объяснит, что включить. Интернет, новый движок UI, Playwright и MCP для базового режима не требуются.
+
+4. После подключения проверь `.openspec-artifacts/installation-report.html`. Если Qwen ещё не видит скиллы и агентов, открой новую сессию и повтори `/openspec-flow-install`. При статусе READY можно запускать `/openspec-flow <описание фичи>`.
+
+[Помощник переноса](tools/flow-install.mjs) работает только с локальными файлами. Из целевого проекта `node "<путь к клону>/tools/flow-install.mjs" plan` показывает состав без записи. Скилл применяет подтверждённую версию через `apply <version>`. Помощник добавляет отсутствующие файлы, пропускает идентичные, отказывается заменять отличающиеся. Настройки и профиль тестов Qwen согласует и объединяет отдельно. Автоматического удаления старых версий нет. [Проверка установщика](docs/security-review.html#installer).
 
 ## Подключить к проекту
+
+Ручной способ, если личные скиллы в Qwen отключены. После успешной установки через команду этот раздел можно пропустить.
 
 Перед развёртыванием пройди [чек-лист зависимостей](docs/dependencies.md).
 Там указаны требования к модели, инструментам, проверкам и режимам UI.
@@ -148,10 +180,10 @@ QA-ID и фазы по [примеру скилла](.agents/skills/openspec-flo
 ```sh
 node openspec/workflow/flow.mjs check-diagram-skill
 node openspec/workflow/flow.mjs check-ui-skills basic
-node --test tests/diagrams.test.mjs
+node --test tests/diagrams.test.mjs tests/install.test.mjs
 ```
 
-Тесты проверяют и чистую копию ядра без расширений. Для полной регрессии используй `node --test tests/unit/*.test.mjs tests/flow.test.mjs tests/diagrams.test.mjs`. Условия запуска дополнительных проверок приведены в [зависимостях](docs/dependencies.md#diagram-extensions).
+Тесты проверяют и чистую копию ядра без расширений. Для полной регрессии используй `node --test tests/unit/*.test.mjs tests/flow.test.mjs tests/diagrams.test.mjs tests/install.test.mjs`. Условия запуска дополнительных проверок приведены в [зависимостях](docs/dependencies.md#diagram-extensions).
 
 В профиле проекта для интеграционного покрытия требуется `c8` 11.0.0,
 для необязательной проверки модуля Plan — `stryker` из

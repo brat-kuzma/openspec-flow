@@ -18,7 +18,7 @@
           "kind": "integration",
           "framework": "node:test + OpenSpec 1.17.0",
           "directoryTests": "tests",
-          "command": ["c8", "--all", "--include=openspec/workflow/**/*.mjs", "--reports-dir={out}/coverage", "--reporter=cobertura", "--reporter=html", "node", "--test", "--test-reporter=tap", "--test-reporter-destination={result}", "--test-reporter=junit", "--test-reporter-destination={out}/junit.xml", "tests/flow.test.mjs", "tests/diagrams.test.mjs"],
+          "command": ["c8", "--all", "--include=openspec/workflow/**/*.mjs", "--reports-dir={out}/coverage", "--reporter=cobertura", "--reporter=html", "node", "--test", "--test-reporter=tap", "--test-reporter-destination={result}", "--test-reporter=junit", "--test-reporter-destination={out}/junit.xml", "tests/flow.test.mjs", "tests/diagrams.test.mjs", "tests/install.test.mjs"],
           "format": "tap",
           "regression": true
         },
